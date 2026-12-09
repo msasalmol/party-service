@@ -1,0 +1,238 @@
+openapi: 3.0.3
+info:
+  title: party-management
+  version: 1.0.0
+  description: TMF632 Individual contract
+  contact:
+    name: mayur a
+    email: asalmol2008@gmail.com
+
+servers:
+  - url: http://localhost:8081
+
+tags:
+  - name: individual
+    description: party-management api
+
+paths:
+  /tmf-api/partyManagement/v4/individual:
+    post:
+      tags:
+        - individual
+      summary: Creates an individual
+      description: this operation create individual
+      operationId: createIndividual
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateIndividual'
+      responses:
+        '201':
+          description: Created
+          headers:
+            Location:
+              description: "URI of the created party"
+              schema:
+                type: string
+                format: uri
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Individual'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+    get:
+      tags:
+        - individual
+      operationId: listIndividual
+      description: this operation get individuals
+      summary: Lists individuals
+      parameters:
+        - $ref: '#/components/parameters/Offset'
+        - $ref: "#/components/parameters/Limit"
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Total-Count:
+              $ref: '#/components/headers/X-Total-Count'
+            X-Result-Count:
+              $ref: '#/components/headers/X-Result-Count'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Individual'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /tmf-api/partyManagement/v4/individual/{id}:
+    get:
+      tags:
+        - individual
+      operationId: retrieveIndividual
+      description: this operation get a individual
+      summary: Retrieves an individual by id
+      parameters:
+        - name: id
+          description: identifier (UUId)
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Individual'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+components:
+  schemas:
+    CreateIndividual:
+      type: object
+      description: |
+        Request payload to create individual
+      required: [ givenName, familyName ]
+      properties:
+        givenName:
+          $ref: '#/components/schemas/GivenName'
+        familyName:
+          $ref: '#/components/schemas/FamilyName'
+        birthDate:
+          $ref: '#/components/schemas/DateOfBirth'
+    Individual:
+      type: object
+      description: |
+        An individual party
+      required: [ id, href, '@type', givenName,familyName, status ]
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        href:
+          type: string
+          format: uri
+          readOnly: true
+          example: http://localhost:8081/tmf-api/partyManagement/v4/individual/3fa85f64-5717-4562-b3fc-2c963f66afa6
+        '@type':
+          type: string
+          readOnly: true
+          example: Individual
+        givenName:
+          $ref: '#/components/schemas/GivenName'
+        familyName:
+          $ref: '#/components/schemas/FamilyName'
+        birthDate:
+          $ref: '#/components/schemas/DateOfBirth'
+        status:
+          $ref: '#/components/schemas/Status'
+
+    Id:
+      type: string
+      format: uuid
+      readOnly: true
+      example: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+    GivenName:
+      type: string
+      maxLength: 100
+      minLength: 1
+      example: Riyanshi
+    FamilyName:
+      type: string
+      maxLength: 100
+      minLength: 1
+      example: Asalmol
+    DateOfBirth:
+      type: string
+      format: date
+    Status:
+      type: string
+      enum:
+        - initialized
+        - validated
+        - deceased
+      readOnly: true
+
+    Error:
+      type: object
+      description: TMF standard error
+      required: [code, reason]
+      properties:
+        code:
+          type: string
+          description: Application error code
+          example: PARTY-404
+        reason:
+          type: string
+          description: Short explanation
+          example: Individual not found
+        message:
+          type: string
+          description: Detailed explanation
+          example: No individual with id 3fa85f64-5717-4562-b3fc-2c963f66afa6
+        status:
+          type: string
+          description: HTTP status code
+          example: '404'
+        referenceError:
+          type: string
+          format: uri
+          description: Link to documentation about this error
+        '@type':
+          type: string
+          example: Error
+
+  responses:
+    BadRequest:
+      description: Invalid Request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    NotFound:
+      description: Individual not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+  parameters:
+    Offset:
+      description: offset for page
+      name: offset
+      in: query
+      schema:
+        type: integer
+        format: int32
+        minimum: 0
+        default: 0
+    Limit:
+      description: limit for page
+      name: limit
+      in: query
+      schema:
+        type: integer
+        format: int32
+        minimum: 1
+        maximum: 100
+        default: 20
+
+  headers:
+    X-Total-Count:
+      description: Total number of individuals matching the query
+      schema:
+        type: integer
+    X-Result-Count:
+      description: Number of individuals returned in this response
+      schema:
+        type: integer
