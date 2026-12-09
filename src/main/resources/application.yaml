@@ -1,0 +1,24 @@
+spring:
+  application:
+    name: party-service
+  datasource:
+    url: jdbc:postgresql://localhost:5432/party_db
+    username: party_user
+    password: ${PARTY_DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: always
+
+server:
+  port: 8081
