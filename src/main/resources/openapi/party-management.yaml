@@ -4,8 +4,8 @@ info:
   version: 1.0.0
   description: TMF632 Individual contract
   contact:
-    name: mayur a
-    email: asalmol2008@gmail.com
+    name: TMF BSS learning project
+    url: https://github.com/msasalmol
 
 servers:
   - url: http://localhost:8081
@@ -145,7 +145,7 @@ components:
       type: string
       maxLength: 100
       minLength: 1
-      example: Riyanshi
+      example: Msa
     FamilyName:
       type: string
       maxLength: 100
