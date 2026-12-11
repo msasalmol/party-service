@@ -1,5 +1,7 @@
 package com.tmf.bss.party.individual;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,4 +30,11 @@ public class IndividualService {
         return repository.findById(id)
                 .orElseThrow(() -> new IndividualNotFoundException("Individual not found for id: " + id));
     }
+
+
+    public Page<Individual> getOffsetBaseResult(int offset, int limit) {
+        OffsetBasePageRequest request = new OffsetBasePageRequest(offset,limit, Sort.by("createdAt", "id"));
+        return repository.findAll(request);
+    }
+
 }
