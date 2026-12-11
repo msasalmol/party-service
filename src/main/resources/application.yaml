@@ -2,7 +2,7 @@ spring:
   application:
     name: party-service
   datasource:
-    url: jdbc:postgresql://localhost:5432/party_db
+    url: jdbc:postgresql://localhost:5433/party_db
     username: party_user
     password: ${PARTY_DB_PASSWORD}
   jpa:
