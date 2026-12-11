@@ -1,0 +1,37 @@
+@baseUrl = http://localhost:8081/tmf-api/partyManagement/v4/individual
+
+### Create an individual (201 + Location)
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "givenName": "Mayur",
+  "familyName": "Asalmol",
+  "birthDate": "1990-01-15"
+}
+
+> {% client.global.set("individualId", response.body.id); %}
+
+### Retrieve the individual just created (200)
+GET {{baseUrl}}/{{individualId}}
+
+### List individuals (200 + X-Total-Count, X-Result-Count)
+GET {{baseUrl}}?offset=0&limit=10
+
+### Error: invalid UUID (400)
+GET {{baseUrl}}/abc
+
+### Error: unknown individual (404)
+GET {{baseUrl}}/3fa85f64-5717-4562-b3fc-2c963f66afa6
+
+### Error: blank name (400)
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "givenName": "",
+  "familyName": "Asalmol"
+}
+
+### Error: limit too large (400)
+GET {{baseUrl}}?limit=500
