@@ -3,6 +3,7 @@ package com.tmf.bss.party.common;
 import com.tmf.bss.party.individual.IndividualNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.MessageSourceResolvable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
@@ -13,8 +14,11 @@ import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.InitBinder;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
+import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -80,6 +84,23 @@ public class ApiExceptionHandler {
     private static String reasonPhrase(HttpStatusCode status) {
         HttpStatus resolved = HttpStatus.resolve(status.value());
         return resolved != null ? resolved.getReasonPhrase() : "Error";
+    }
+
+
+    @ExceptionHandler(HandlerMethodValidationException.class)
+    public ResponseEntity<TmfError> handleMethodValidationException(HandlerMethodValidationException ex) {
+        String message = ex.getParameterValidationResults()
+                .stream()
+                .map(result ->
+                        result.getMethodParameter().getParameterName() +": "+
+                                result.getResolvableErrors()
+                                        .stream()
+                                        .map(MessageSourceResolvable::getDefaultMessage)
+                                        .filter(Objects::nonNull)
+                                        .sorted()
+                                        .collect(Collectors.joining("; "))).collect(Collectors.joining("; "));
+        return error(HttpStatus.BAD_REQUEST, "Validation failed", message);
+
     }
 }
 
