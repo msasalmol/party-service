@@ -54,9 +54,14 @@ public class OutboxRelay {
                         "X-Event-Id",
                         event.getId().toString().getBytes(StandardCharsets.UTF_8)
                 ));
-        CompletableFuture<SendResult<String, String>> future = kafkaTemplate.send(record);
 
-        return new OutboxEventPublishTask(event, future);
+        try {
+            CompletableFuture<SendResult<String, String>> future = kafkaTemplate.send(record);
+            return new OutboxEventPublishTask(event, future);
+        } catch (Exception ex) {
+            CompletableFuture<SendResult<String, String>> future = CompletableFuture.failedFuture(ex);
+            return new OutboxEventPublishTask(event, future);
+        }
     }
 
 

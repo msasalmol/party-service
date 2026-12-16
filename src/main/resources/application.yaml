@@ -19,6 +19,8 @@ spring:
       acks: all
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      properties:
+        max.block.ms: 3000
 outbox:
   kafka:
     topic: party-events
@@ -36,3 +38,11 @@ management:
 
 server:
   port: 8081
+
+logging:
+  level:
+    org:
+      springframework:
+        kafka:
+          support:
+            LoggingProducerListener: OFF
