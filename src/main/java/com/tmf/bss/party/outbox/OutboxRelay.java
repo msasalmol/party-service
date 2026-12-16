@@ -72,7 +72,6 @@ public class OutboxRelay {
         if (pendingEvents.isEmpty()) return;
 
         List<OutboxEventPublishTask> tasks = pendingEvents.stream()
-                .filter(e -> !e.isFailed())
                 .map(this::dispatchToKafka).toList();
 
         for (OutboxEventPublishTask task : tasks) {
