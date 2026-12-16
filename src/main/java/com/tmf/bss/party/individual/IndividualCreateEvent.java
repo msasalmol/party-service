@@ -8,7 +8,8 @@ public record IndividualCreateEvent(
         String givenName,
         String familyName,
         LocalDate birthDate,
-        IndividualStatus status) {
+        IndividualStatus status,
+        Long version) {
 
     public static IndividualCreateEvent from(Individual individual) {
         return new IndividualCreateEvent(
@@ -16,6 +17,7 @@ public record IndividualCreateEvent(
                 individual.getGivenName(),
                 individual.getFamilyName(),
                 individual.getBirthDate(),
-                individual.getStatus());
+                individual.getStatus(),
+                individual.getVersion());
     }
 }
