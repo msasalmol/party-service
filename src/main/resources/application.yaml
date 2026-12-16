@@ -19,7 +19,12 @@ spring:
       acks: all
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.apache.kafka.common.serialization.StringSerializer
-
+outbox:
+  kafka:
+    topic: party-events
+  polling:
+    batch-size: 10
+  max-attempts: 10
 management:
   endpoints:
     web:

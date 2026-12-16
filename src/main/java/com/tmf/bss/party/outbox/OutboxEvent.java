@@ -103,7 +103,14 @@ public class OutboxEvent {
         this.publishedAt = Instant.now();
     }
 
-    public void recordFailure() {
+    public void recordFailure(int maxAttempts) {
         this.attempts = attempts + 1;
+        if (this.attempts >= maxAttempts) {
+            this.status = OutboxEventStatus.FAILED;
+        }
+    }
+
+    public boolean isFailed() {
+        return status == OutboxEventStatus.FAILED;
     }
 }
