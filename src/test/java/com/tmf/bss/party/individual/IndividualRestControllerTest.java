@@ -1,21 +1,26 @@
 package com.tmf.bss.party.individual;
 
+import com.tmf.bss.party.common.SecurityConfig;
 import org.hamcrest.CoreMatchers;
 import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithAnonymousUser;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.PageRequest;
-import java.util.List;
+
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -23,6 +28,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(IndividualRestController.class)
+@WithMockUser
+@Import(SecurityConfig.class)
 class IndividualRestControllerTest {
 
     private static final String BASE_URL = "/tmf-api/partyManagement/v4/individual";
@@ -80,6 +87,18 @@ class IndividualRestControllerTest {
     }
 
     @Test
+    @WithAnonymousUser
+    void getIndividualWithAnonymousUser() throws Exception {
+        UUID id = UUID.randomUUID();
+
+        MockHttpServletRequestBuilder mockHttpServletRequestBuilder = get(BASE_URL + "/" + id.toString());
+        mockMvc.perform(mockHttpServletRequestBuilder)
+                .andExpect(status().isUnauthorized());
+        Mockito.verify(service, Mockito.never())
+                .get(Mockito.any());
+    }
+
+    @Test
     void createIndividualSuccess() throws Exception {
         String givenName = "someone", familyName = "no-one";
         LocalDate date = LocalDate.of(1980, 1, 1);
@@ -116,7 +135,7 @@ class IndividualRestControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("PARTY-400"))
                 .andExpect(jsonPath("$.message", CoreMatchers.containsString("givenName")));
-        Mockito.verify(service,Mockito.never()).create(Mockito.any());
+        Mockito.verify(service, Mockito.never()).create(Mockito.any());
     }
 
     private static @NonNull Individual getIndividual(String givenName, String familyName, LocalDate date, UUID id) {
