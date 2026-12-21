@@ -1,6 +1,7 @@
 package com.tmf.bss.party.individual;
 
 import com.tmf.bss.party.common.SecurityConfig;
+import com.tmf.bss.party.common.TmfAccessDeniedHandler;
 import com.tmf.bss.party.common.TmfAuthenticationEntryPoint;
 import org.hamcrest.CoreMatchers;
 import org.jspecify.annotations.NonNull;
@@ -30,7 +31,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @WebMvcTest(IndividualRestController.class)
 @WithMockUser
-@Import({SecurityConfig.class, TmfAuthenticationEntryPoint.class})
+@Import({SecurityConfig.class, TmfAuthenticationEntryPoint.class, TmfAccessDeniedHandler.class})
 class IndividualRestControllerTest {
 
     private static final String BASE_URL = "/tmf-api/partyManagement/v4/individual";
