@@ -1,6 +1,7 @@
 package com.tmf.bss.party.individual;
 
 import com.tmf.bss.party.common.SecurityConfig;
+import com.tmf.bss.party.common.TmfAuthenticationEntryPoint;
 import org.hamcrest.CoreMatchers;
 import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.Test;
@@ -29,7 +30,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @WebMvcTest(IndividualRestController.class)
 @WithMockUser
-@Import(SecurityConfig.class)
+@Import({SecurityConfig.class, TmfAuthenticationEntryPoint.class})
 class IndividualRestControllerTest {
 
     private static final String BASE_URL = "/tmf-api/partyManagement/v4/individual";
@@ -88,12 +89,14 @@ class IndividualRestControllerTest {
 
     @Test
     @WithAnonymousUser
-    void getIndividualWithAnonymousUser() throws Exception {
+    void getIndividualWithoutAuthenticationReturns401() throws Exception {
         UUID id = UUID.randomUUID();
 
         MockHttpServletRequestBuilder mockHttpServletRequestBuilder = get(BASE_URL + "/" + id.toString());
         mockMvc.perform(mockHttpServletRequestBuilder)
-                .andExpect(status().isUnauthorized());
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("PARTY-401"))
+                .andExpect(jsonPath("$.message").value("Authentication is required"));
         Mockito.verify(service, Mockito.never())
                 .get(Mockito.any());
     }
@@ -138,19 +141,6 @@ class IndividualRestControllerTest {
         Mockito.verify(service, Mockito.never()).create(Mockito.any());
     }
 
-    private static @NonNull Individual getIndividual(String givenName, String familyName, LocalDate date, UUID id) {
-        Individual individual = Individual.create(givenName, familyName, date);
-        ReflectionTestUtils.setField(individual, "id", id);
-        return individual;
-    }
-
-    private static @NonNull CreateIndividualRequest createRequest(String givenName, String familyName, LocalDate date) {
-        return new
-                CreateIndividualRequest(givenName,
-                familyName,
-                date);
-    }
-
     @Test
     void listIndividualSuccess() throws Exception {
         UUID id1 = UUID.randomUUID();
@@ -182,4 +172,18 @@ class IndividualRestControllerTest {
                 .andExpect(jsonPath("$.code").value("PARTY-400"));
         Mockito.verify(service, Mockito.never()).getOffsetBaseResult(Mockito.anyInt(), Mockito.anyInt());
     }
+
+    private static @NonNull Individual getIndividual(String givenName, String familyName, LocalDate date, UUID id) {
+        Individual individual = Individual.create(givenName, familyName, date);
+        ReflectionTestUtils.setField(individual, "id", id);
+        return individual;
+    }
+
+    private static @NonNull CreateIndividualRequest createRequest(String givenName, String familyName, LocalDate date) {
+        return new
+                CreateIndividualRequest(givenName,
+                familyName,
+                date);
+    }
+
 }
